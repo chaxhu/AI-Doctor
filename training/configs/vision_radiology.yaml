@@ -1,0 +1,33 @@
+# Objective 2a - radiology vision fine-tune (ROCOv2 subset).
+# Run with: python training/finetune_vision.py --config training/configs/vision_radiology.yaml
+
+model_name: unsloth/Llama-3.2-11B-Vision-Instruct
+domain: radiology
+dataset_name: unsloth/Radiology_mini
+dataset_split: train
+image_column: image
+caption_column: caption
+output_dir: outputs/vision-radiology-lora
+
+max_seq_length: 2048
+load_in_4bit: true
+
+# LoRA over both towers
+lora_r: 16
+lora_alpha: 16
+lora_dropout: 0.0
+finetune_vision_layers: true
+finetune_language_layers: true
+
+batch_size: 2
+gradient_accumulation_steps: 4
+learning_rate: 0.0002
+warmup_steps: 5
+max_steps: 60
+weight_decay: 0.01
+lr_scheduler_type: linear
+
+logging_steps: 1
+save_steps: 30
+seed: 3407
+report_to: none

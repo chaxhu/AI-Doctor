@@ -1,0 +1,20 @@
+# Normalise line endings: LF in the repository, native in the working copy.
+* text=auto eol=lf
+
+# Shell scripts must keep LF even on Windows checkouts.
+*.sh text eol=lf
+Makefile text eol=lf
+
+# Binary assets - never diff or convert these.
+*.mp3 binary
+*.wav binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.safetensors binary
+*.bin binary
+
+# Collapse noise in diffs and language stats for the archived prototypes.
+archive/** linguist-vendored
+docs/assets/** linguist-documentation

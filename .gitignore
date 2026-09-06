@@ -1,0 +1,57 @@
+# --- Secrets ---------------------------------------------------------------
+.env
+*.pem
+*.key
+
+# --- Python ----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.Python
+pip-wheel-metadata/
+
+# --- Testing & typing ------------------------------------------------------
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+
+# --- Runtime artefacts -----------------------------------------------------
+outputs/
+checkpoints/
+runs/
+wandb/
+*.mp3
+*.wav
+!assets/samples/*.mp3
+!assets/samples/*.wav
+temp_audio.*
+gradio_cached_examples/
+.gradio/
+flagged/
+
+# --- Models & data ---------------------------------------------------------
+*.gguf
+*.safetensors
+*.bin
+!**/config.json
+models/
+data/
+.cache/
+
+# --- Editors & OS ----------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+.ipynb_checkpoints/

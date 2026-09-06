@@ -1,0 +1,17 @@
+# Fine-tuning dependencies. Needs an NVIDIA GPU with >=16 GB VRAM.
+#
+# Install unsloth first, following the instructions for your CUDA version:
+#   https://github.com/unslothai/unsloth
+# e.g.  pip install "unsloth[cu121-torch240] @ git+https://github.com/unslothai/unsloth.git"
+#
+# The scripts fall back to plain transformers + peft when unsloth is absent.
+
+torch>=2.2
+transformers>=4.43
+datasets>=2.19
+peft>=0.11
+trl>=0.9
+accelerate>=0.30
+bitsandbytes>=0.43
+sentencepiece>=0.2
+wandb>=0.17

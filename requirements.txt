@@ -1,0 +1,23 @@
+# Pinned-by-minimum runtime requirements for the AI Doctor application.
+# Equivalent to: pip install -e ".[app]"
+# Training dependencies live in requirements-train.txt (GPU required).
+
+# --- Core inference ---
+groq>=0.11
+pydantic>=2.6
+pydantic-settings>=2.2
+python-dotenv>=1.0
+pillow>=10.0
+numpy>=1.24
+
+# --- Web interface ---
+gradio>=4.44
+
+# --- REST API ---
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+
+# --- Speech ---
+gtts>=2.5
+elevenlabs>=1.0

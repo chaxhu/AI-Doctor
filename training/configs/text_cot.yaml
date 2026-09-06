@@ -1,0 +1,30 @@
+# Objective 1 - chain-of-thought text fine-tune.
+# Run with: python training/finetune_text_cot.py --config training/configs/text_cot.yaml
+
+model_name: unsloth/DeepSeek-R1-Distill-Llama-8B
+dataset_name: FreedomIntelligence/medical-o1-reasoning-SFT
+dataset_config: en
+dataset_split: train
+output_dir: outputs/text-cot-lora
+
+max_seq_length: 2048
+load_in_4bit: true
+
+# LoRA
+lora_r: 16
+lora_alpha: 16
+lora_dropout: 0.0
+
+# Optimisation (effective batch size = 2 x 4 = 8)
+batch_size: 2
+gradient_accumulation_steps: 4
+learning_rate: 0.0002
+warmup_steps: 5
+max_steps: 60
+weight_decay: 0.01
+lr_scheduler_type: linear
+
+logging_steps: 1
+save_steps: 30
+seed: 3407
+report_to: none

@@ -40,8 +40,8 @@ jobs:
 
       - name: Lint
         run: |
-          ruff check src tests training scripts
-          ruff format --check src tests training scripts
+          ruff check src tests training scripts eval
+          ruff format --check src tests training scripts eval
 
       - name: Type check
         run: mypy

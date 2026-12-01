@@ -6,7 +6,7 @@ structured, explainable clinical assessment.
 
 [![CI](https://github.com/chaxhu/AI-Doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/chaxhu/AI-Doctor/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-282%20offline-brightgreen.svg)](#testing)
+[![Tests](https://img.shields.io/badge/tests-403%20offline-brightgreen.svg)](#testing)
 [![Coverage](https://img.shields.io/badge/coverage-89%25-brightgreen.svg)](#testing)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Code style](https://img.shields.io/badge/lint-ruff-purple.svg)](https://docs.astral.sh/ruff/)
@@ -159,6 +159,83 @@ Full write-up: [`docs/architecture.md`](docs/architecture.md).
 
 ---
 
+## Retrieval (RAG)
+
+Optionally, answers can be grounded in **MedlinePlus** health-topic summaries
+(public domain, National Library of Medicine) and cite the passages they used.
+It is **off by default**; with it off, the messages sent to the model are
+byte-for-byte what they were before RAG existed (a golden-file test proves it).
+
+**What happens when it is on.** The typed text and voice transcript are embedded
+and used to find the 4 closest MedlinePlus passages. Those go into the prompt
+inside a clearly delimited reference block, each with an id. The model is asked
+to answer from them, list the ids it relied on in `cited_chunk_ids`, and say so
+when they don't cover the question. The engine then checks every cited id
+against the passages it actually sent: unknown ids are dropped and logged, and
+only verified citations reach the user as `sources` (title + MedlinePlus link).
+Image-only requests skip retrieval, since there is no text to search with.
+
+```bash
+pip install -e ".[rag]"
+# Download the health-topics XML from https://medlineplus.gov/xml.html into data/rag/raw/
+ai-doctor index build --corpus data/rag/raw/mplus_topics_2026-12-01.xml
+ai-doctor index info                       # model, chunk settings, chunk count
+RAG_ENABLED=true ai-doctor diagnose --text "sore throat and it hurts to swallow" --json
+```
+
+**Design choices.**
+- **Corpus:** MedlinePlus summaries only, because they are public domain. The
+  A.D.A.M. encyclopedia and drug monographs on the same site are copyrighted.
+- **Embeddings:** `BAAI/bge-small-en-v1.5`, run locally (384 dimensions, MIT
+  licence). Vectors are L2-normalised, so FAISS inner-product search
+  (`IndexFlatIP`) is cosine similarity. Exact search is fine at 2,068 chunks.
+- **Chunking:** 350 tokens with 50 overlap, split on headings, then paragraphs,
+  then sentences. A MedlinePlus section usually fits in one chunk, which keeps
+  retrieval precise and stays under bge-small's 512-token limit. The overlap
+  keeps a sentence on a boundary whole in at least one chunk.
+- **Citation validation:** the model's ids are never trusted. Anything not in
+  the retrieved set is dropped before it reaches the API or the UI.
+
+**Results** (from [`eval/RESULTS.md`](eval/RESULTS.md); 22 in-corpus and 4
+out-of-corpus cases, `openai/gpt-oss-120b` at temperature 0 for both modes,
+Wilson 95% intervals):
+
+| Metric | RAG off | RAG on |
+|---|---|---|
+| Retrieval hit@1 | — | 9/22 = 41% (95% CI 23%-61%) |
+| Retrieval hit@3 | — | 17/22 = 77% (95% CI 57%-90%) |
+| Retrieval hit@5 | — | 18/22 = 82% (95% CI 61%-93%) |
+| Key-fact coverage | 30/44 = 68% (95% CI 53%-80%) | 31/44 = 70% (95% CI 56%-82%) |
+| Urgency exact agreement | 14/22 = 64% (95% CI 43%-80%) | 14/22 = 64% (95% CI 43%-80%) |
+| Under-triage (less urgent than expected) | 1/22 | 0/22 |
+| Citation validity, before the validator | — | 38/38 = 100% (95% CI 91%-100%); 0 id(s) dropped |
+| Answers citing the expected topic | — | 17/22 = 77% (95% CI 57%-90%) |
+
+Out of corpus (RAG on): 1 pass, 0 partial, 1 fail, 2 that neither said "not
+covered" nor cited anything; 1/4 still cited something.
+
+**What this shows, honestly.** RAG did not make answers cover more facts or
+triage better: the differences are within noise. What it adds is checkable
+sources, and every citation the model made pointed to a passage it had been
+given. It is weaker at admitting a gap: in 3 of 4 out-of-corpus cases the model
+answered from general knowledge without saying the reference did not cover the
+question. RAG on also produced one answer with no urgency at all (appendicitis),
+which the under-triage count does not show. The manual review of all 26 answer
+pairs is still pending ([`eval/review.md`](eval/review.md)).
+
+**Limitations.** Small sample with wide intervals. Phrase-match scoring misses
+paraphrases and favours corpus wording. Many key facts are general medical
+knowledge, so coverage looks similar either way. Nothing here is clinically
+validated. Retrieval is text-only.
+
+**Future work.** Image-aware retrieval, a Docker image with the RAG extra, and a
+retry when the model omits a required field such as urgency.
+
+A plain-English tour of the whole flow is in
+[`docs/rag_walkthrough.md`](docs/rag_walkthrough.md).
+
+---
+
 ## Fine-tuning
 
 The app runs on a hosted model, but the project's research objectives are
@@ -197,12 +274,15 @@ outside `ai_doctor.config` reads the environment directly.
 | `TTS_PROVIDER` | `gtts` | `gtts` (free) or `elevenlabs` (needs a key). |
 | `MAX_IMAGE_PIXELS` | `1280` | Longest edge after downscaling. |
 | `TEMPERATURE` | `0.2` | Low, deliberately — this is not a creative task. |
+| `RAG_ENABLED` | `false` | Ground answers in MedlinePlus passages (needs the `rag` extra and a built index). |
+| `RAG_TOP_K` | `4` | Passages put into the prompt per request. |
+| `RAG_INDEX_DIR` | `data/rag` | Where `ai-doctor index build` writes the index. |
 
 ---
 
 ## Testing
 
-**282 offline tests**, plus 6 live integration tests that are deselected by
+**403 offline tests**, plus 8 live integration tests that are deselected by
 default. The `ChatClient` protocol and the injectable `Transcriber` mean the
 whole pipeline runs against fakes — no credentials, no network, ~11 seconds.
 Line coverage is 89%; what is uncovered is almost entirely the lazy import
@@ -210,10 +290,10 @@ paths for optional extras (PyAudio, ElevenLabs, local Whisper).
 
 ```bash
 pip install -e ".[app,dev]"
-pytest                                        # 281 passed, 1 skipped
-pytest -m integration                         # live API tests (needs GROQ_API_KEY)
+pytest -m "not integration"                   # 402 passed, 1 skipped
+pytest -m integration                         # live tests (Groq key, real embedder)
 pytest --cov=ai_doctor --cov-report=term-missing
-ruff check src tests training && mypy         # lint + types
+make lint && mypy                             # ruff over src tests training scripts eval
 ```
 
 ---
@@ -229,13 +309,15 @@ src/ai_doctor/
 ├── llm/                 Retrying Groq client + JSON recovery
 ├── modalities/          Image and audio normalisation
 ├── speech/              Whisper STT · gTTS/ElevenLabs TTS · mic capture
-├── core/engine.py       Multi-modal fusion and validation
+├── rag/                 Corpus loader, chunker, embedder, FAISS index, citation checks
+├── core/engine.py       Multi-modal fusion, optional retrieval, validation
 ├── api/main.py          FastAPI service
 ├── ui/app.py            Gradio interface
 └── cli.py               Command-line interface
 
+eval/                    RAG eval: cases.jsonl, run_eval.py, RESULTS.md, review.md
 training/                Objective 1 & 2 fine-tuning scripts + YAML configs
-tests/                   288 tests (282 offline, 6 live)
+tests/                   411 tests (403 offline, 8 live)
 docs/                    Architecture, datasets, training, API reference
 assets/samples/          Sample voice notes and example queries
 archive/prototypes/      The original scripts this project grew from

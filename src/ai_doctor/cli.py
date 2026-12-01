@@ -6,6 +6,8 @@ ai-doctor diagnose --audio note.mp3 --speak
 ai-doctor diagnose --record --json
 ai-doctor transcribe note.mp3
 ai-doctor say "Please rest and drink fluids" --output advice.mp3
+ai-doctor index build --corpus data/rag/raw/mplus_topics_2026-12-01.xml
+ai-doctor index info
 ai-doctor ui
 ai-doctor serve
 """
@@ -22,6 +24,7 @@ from tempfile import mkdtemp
 from ai_doctor import __version__
 from ai_doctor.exceptions import AIDoctorError
 from ai_doctor.logging_utils import configure_logging, get_logger
+from ai_doctor.rag.base import Embedder
 
 logger = get_logger(__name__)
 
@@ -104,6 +107,21 @@ def build_parser() -> argparse.ArgumentParser:
     say.add_argument("--provider", choices=["gtts", "elevenlabs"], default=None)
     say.add_argument("--no-play", action="store_true", help="Write the file without playing it.")
 
+    # --- index ---
+    index = subparsers.add_parser("index", help="Build or inspect the RAG reference index.")
+    index_commands = index.add_subparsers(dest="index_command", required=True)
+    build = index_commands.add_parser(
+        "build", help="Chunk and embed a MedlinePlus XML file into a FAISS index."
+    )
+    build.add_argument(
+        "--corpus", type=Path, required=True, help="Path to mplus_topics_<date>.xml."
+    )
+    build.add_argument("--out", type=Path, default=None, help="Index directory (RAG_INDEX_DIR).")
+    build.add_argument("--chunk-tokens", type=int, default=None, help="Max tokens per chunk.")
+    build.add_argument("--overlap", type=int, default=None, help="Overlap tokens between chunks.")
+    info = index_commands.add_parser("info", help="Show how the current index was built.")
+    info.add_argument("--dir", type=Path, default=None, help="Index directory (RAG_INDEX_DIR).")
+
     subparsers.add_parser("ui", help="Launch the Gradio web interface.")
     subparsers.add_parser("serve", help="Launch the FastAPI service.")
 
@@ -180,6 +198,54 @@ def _cmd_say(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def make_embedder(model_name: str) -> Embedder:
+    """The embedder used by ``index build``. Tests replace this with a fake."""
+    from ai_doctor.rag.embedder import SentenceTransformerEmbedder
+
+    return SentenceTransformerEmbedder(model_name)
+
+
+def _cmd_index_build(args: argparse.Namespace) -> int:
+    from ai_doctor.config import get_settings
+    from ai_doctor.rag.corpus import load_medlineplus_xml
+    from ai_doctor.rag.index import build_index, save_index
+
+    if not args.corpus.is_file():
+        print(f"--corpus: file not found: {args.corpus}", file=sys.stderr)
+        return EXIT_USAGE
+
+    settings = get_settings()
+    out_dir: Path = args.out or settings.rag_index_dir
+    documents = load_medlineplus_xml(args.corpus)
+    print(f"Loaded {len(documents)} English health topics from {args.corpus.name}.")
+
+    index = build_index(
+        documents,
+        make_embedder(settings.rag_embedding_model),
+        chunk_tokens=args.chunk_tokens or settings.rag_chunk_tokens,
+        chunk_overlap=args.overlap if args.overlap is not None else settings.rag_chunk_overlap,
+        corpus_name=args.corpus.name,
+    )
+    save_index(index, out_dir)
+    print(f"Wrote {index.manifest['chunk_count']} chunks to {out_dir}.")
+    return EXIT_OK
+
+
+def _cmd_index_info(args: argparse.Namespace) -> int:
+    from ai_doctor.config import get_settings
+    from ai_doctor.rag.index import read_manifest
+
+    manifest = read_manifest(args.dir or get_settings().rag_index_dir)
+    print(json.dumps(manifest, indent=2))
+    return EXIT_OK
+
+
+def _cmd_index(args: argparse.Namespace) -> int:
+    if args.index_command == "build":
+        return _cmd_index_build(args)
+    return _cmd_index_info(args)
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the CLI. Returns the process exit code."""
     _force_utf8_stdout()
@@ -190,6 +256,7 @@ def main(argv: list[str] | None = None) -> int:
         "diagnose": _cmd_diagnose,
         "transcribe": _cmd_transcribe,
         "say": _cmd_say,
+        "index": _cmd_index,
     }
 
     try:

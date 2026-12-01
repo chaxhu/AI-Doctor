@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A tiny test corpus in the same shape as MedlinePlus's mplus_topics_<date>.xml.
+  The summaries are short placeholder texts written for these tests. They are
+  not copied from MedlinePlus and are not medical advice.
+-->
+<health-topics total="6" date-generated="12/01/2026 00:00:00">
+<health-topic title="Sore Throat" url="https://medlineplus.gov/sorethroat.html" id="1001" language="English" date-created="01/01/2020">
+<also-called>Pharyngitis</also-called>
+<full-summary>&lt;p&gt;A sore throat makes it painful to swallow. Most sore throats are caused by &lt;a href="https://medlineplus.gov/commoncold.html"&gt;colds&lt;/a&gt; and get better on their own.&lt;/p&gt;
+&lt;h3&gt;Treatment&lt;/h3&gt;
+&lt;p&gt;Rest, warm drinks and throat lozenges can ease the pain.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Gargle with warm salt water.&lt;/li&gt;
+&lt;li&gt;See a doctor if the throat pain lasts more than a week.&lt;/li&gt;
+&lt;/ul&gt;</full-summary>
+</health-topic>
+<health-topic title="Sunburn" url="https://medlineplus.gov/sunburn.html" id="1002" language="English" date-created="01/01/2020">
+<full-summary>&lt;p&gt;Sunburn is red, sore skin caused by too much ultraviolet light from the sun.&lt;/p&gt;
+&lt;h3&gt;Prevention&lt;/h3&gt;
+&lt;p&gt;Wear &lt;strong&gt;sunscreen&lt;/strong&gt;, a hat and long sleeves outdoors.&lt;/p&gt;</full-summary>
+</health-topic>
+<health-topic title="Ankle Sprain" url="https://medlineplus.gov/sprains.html" id="1003" language="English" date-created="01/01/2020">
+<full-summary>&lt;p&gt;An ankle sprain is a stretched or torn ligament in the ankle. It often happens when the foot twists while walking or running.&lt;/p&gt;
+&lt;h3&gt;Symptoms&lt;/h3&gt;
+&lt;p&gt;Swelling, bruising and pain when putting weight on the ankle.&lt;/p&gt;</full-summary>
+</health-topic>
+<health-topic title="Migraine" url="https://medlineplus.gov/migraine.html" id="1004" language="English" date-created="01/01/2020">
+<full-summary>&lt;p&gt;A migraine is a strong headache that can come with nausea and sensitivity to light.&lt;/p&gt;</full-summary>
+</health-topic>
+<health-topic title="Dolor de garganta" url="https://medlineplus.gov/spanish/sorethroat.html" id="1005" language="Spanish" date-created="01/01/2020">
+<full-summary>&lt;p&gt;El dolor de garganta hace que tragar sea doloroso.&lt;/p&gt;</full-summary>
+</health-topic>
+<health-topic title="Empty Topic" url="https://medlineplus.gov/empty.html" id="1006" language="English" date-created="01/01/2020">
+<full-summary></full-summary>
+</health-topic>
+</health-topics>

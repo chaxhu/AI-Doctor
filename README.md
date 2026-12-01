@@ -53,6 +53,8 @@ spoken script for text-to-speech.
 
 ## Quick start
 
+> New to Python? Follow the step-by-step guide in [`SETUP.md`](SETUP.md).
+
 ```bash
 # 1. Install
 git clone https://github.com/chaxhu/AI-Doctor.git && cd AI-Doctor
@@ -128,7 +130,7 @@ transcription, with proper exit codes for scripting.
                                             └───────────────┬────────────────┘
                                                             ▼
                                             ┌────────────────────────────────┐
-                                            │ Groq · llama-4-scout-17b-16e   │
+                                            │ Groq · qwen3.8-27b / gpt-oss  │
                                             └───────────────┬────────────────┘
                                                             ▼
                                             ┌────────────────────────────────┐
@@ -189,8 +191,8 @@ outside `ai_doctor.config` reads the environment directly.
 | Variable | Default | Purpose |
 |---|---|---|
 | `GROQ_API_KEY` | — | **Required.** From [console.groq.com](https://console.groq.com/keys). |
-| `DIAGNOSIS_MODEL` | `meta-llama/llama-4-scout-17b-16e-instruct` | Used when an image is present. |
-| `TEXT_MODEL` | same | Used for text-only requests. |
+| `DIAGNOSIS_MODEL` | `qwen/qwen3.8-27b` | Used when an image is present. |
+| `TEXT_MODEL` | `openai/gpt-oss-120b` | Used for text-only requests. |
 | `STT_BACKEND` | `groq` | `groq` (hosted) or `local` (offline `openai-whisper`). |
 | `TTS_PROVIDER` | `gtts` | `gtts` (free) or `elevenlabs` (needs a key). |
 | `MAX_IMAGE_PIXELS` | `1280` | Longest edge after downscaling. |

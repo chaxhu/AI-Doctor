@@ -30,7 +30,7 @@ AI Doctor therefore converges every channel into **one** model turn, and returns
                                                     └──────────────┬──────────────────────┘
                                                                    ▼
                                                     ┌─────────────────────────────────────┐
-                                                    │  Groq — llama-4-scout-17b-16e        │
+                                                    │  Groq — qwen3.8-27b (vision)         │
                                                     │  response_format=json_object         │
                                                     └──────────────┬──────────────────────┘
                                                                    ▼

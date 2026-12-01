@@ -50,11 +50,11 @@ class Settings(BaseSettings):
 
     # --- Models ------------------------------------------------------------
     diagnosis_model: str = Field(
-        default="meta-llama/llama-4-scout-17b-16e-instruct",
+        default="qwen/qwen3.8-27b",
         description="Multi-modal chat model used for diagnosis (text + vision).",
     )
     text_model: str = Field(
-        default="meta-llama/llama-4-scout-17b-16e-instruct",
+        default="openai/gpt-oss-120b",
         description="Model used when the request carries no image.",
     )
     stt_model: str = Field(

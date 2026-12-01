@@ -123,22 +123,19 @@ class DiagnosticEngine:
     ) -> list[Message]:
         """Build the chat payload: one system turn, one multi-modal user turn."""
         has_image = image is not None
-        content: list[dict[str, Any]] = [
-            {
-                "type": "text",
-                "text": build_patient_message(
-                    text=text, transcript=transcript, has_image=has_image
-                ),
-            }
-        ]
+        patient_text = build_patient_message(text=text, transcript=transcript, has_image=has_image)
 
-        if has_image:
-            content.append(
+        # Text-only turns are sent as a plain string: text-only models (e.g.
+        # gpt-oss) reject the list-of-parts form that vision models require.
+        content: str | list[dict[str, Any]] = patient_text
+        if image is not None:
+            content = [
+                {"type": "text", "text": patient_text},
                 {
                     "type": "image_url",
                     "image_url": {"url": vision.to_data_url(image, self.settings)},
-                }
-            )
+                },
+            ]
 
         return [
             {"role": "system", "content": SYSTEM_PROMPT},

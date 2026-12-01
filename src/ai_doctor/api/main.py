@@ -37,6 +37,7 @@ from ai_doctor.exceptions import (
     InvalidInputError,
     LLMError,
     MissingDependencyError,
+    RetrievalError,
     SpeechSynthesisError,
     TranscriptionError,
 )
@@ -101,6 +102,7 @@ class HealthResponse(BaseModel):
     stt_backend: str
     groq_api_key_configured: bool
     elevenlabs_api_key_configured: bool
+    rag_enabled: bool
 
 
 class JsonDiagnoseRequest(BaseModel):
@@ -171,7 +173,8 @@ def _run_diagnosis(
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except TranscriptionError as exc:
         raise HTTPException(HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    except (ConfigurationError, MissingDependencyError) as exc:
+    except (ConfigurationError, MissingDependencyError, RetrievalError) as exc:
+        # RetrievalError here means RAG is on but the index is missing or stale.
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     except LLMError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
@@ -190,6 +193,7 @@ def health(settings: Annotated[Settings, Depends(get_settings)]) -> HealthRespon
         stt_backend=settings.stt_backend,
         groq_api_key_configured=bool(settings.groq_api_key),
         elevenlabs_api_key_configured=bool(settings.elevenlabs_api_key),
+        rag_enabled=settings.rag_enabled,
     )
 
 

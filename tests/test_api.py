@@ -57,6 +57,7 @@ class TestHealth:
         assert body["diagnosis_model"] == settings.diagnosis_model
         assert body["groq_api_key_configured"] is True
         assert body["elevenlabs_api_key_configured"] is False
+        assert body["rag_enabled"] is False
 
     def test_openapi_schema_is_served(self, client):
         assert client.get("/openapi.json").status_code == 200

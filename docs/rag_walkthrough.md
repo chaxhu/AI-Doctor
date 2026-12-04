@@ -38,7 +38,9 @@ those as links. The app checks every link before showing it.
    never reach the API or the UI.
 8. **Evaluate** (`eval/run_eval.py`). Run 26 everyday-language questions through
    the same model at temperature 0, once with RAG off and once with it on, and
-   score the answers (see the next section).
+   score the answers (see the next section). All 26 are text-only, so they run
+   on `TEXT_MODEL` (`openai/gpt-oss-120b`). Requests with an image use
+   `DIAGNOSIS_MODEL` and skip retrieval, so they were not evaluated.
 
 ## How the evaluation works
 

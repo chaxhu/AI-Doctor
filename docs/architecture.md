@@ -5,7 +5,7 @@
 A patient rarely describes a condition in one channel. They *say* "it's been
 itchy for three days", they *type* "on my lower back", and they *show* a photo.
 Analysing those separately, as the prototype did, throws away the links between
-them — the model never learns that "it" in the audio is the thing in the picture.
+them, so the model never learns that "it" in the audio is the thing in the picture.
 
 AI Doctor therefore converges every channel into **one** model turn, and returns
 **one** structured object rather than free text.
@@ -30,7 +30,7 @@ AI Doctor therefore converges every channel into **one** model turn, and returns
                                                     └──────────────┬──────────────────────┘
                                                                    ▼
                                                     ┌─────────────────────────────────────┐
-                                                    │  Groq — qwen3.8-27b (vision)         │
+                                                    │  Groq: qwen3.8-27b (vision)          │
                                                     │  response_format=json_object         │
                                                     └──────────────┬──────────────────────┘
                                                                    ▼
@@ -92,8 +92,8 @@ costs the model the referential link between them. See
 **The model returns JSON, not prose.**
 Free text cannot be rendered consistently, spoken selectively, or tested. The
 system prompt specifies a schema; `DiagnosisReport` validates it. Every
-downstream surface — Markdown, the API envelope, the TTS script — is a
-projection of that one object.
+downstream surface is a projection of that one object: the Markdown, the API
+envelope and the TTS script.
 
 **Parsing is deliberately forgiving.**
 Models drift from any schema. `differential` may come back as a list of strings

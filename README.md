@@ -1,13 +1,13 @@
-# 🩺 AI Doctor — A Multi-Modal Medical Diagnostic System
+# 🩺 AI Doctor: A Multi-Modal Medical Diagnostic System
 
 **Describe your symptoms. Or speak them. Or show them.** AI Doctor accepts text,
-voice and medical images — together, in a single request — and returns one
+voice and medical images, together in a single request, and returns one
 structured, explainable clinical assessment.
 
 [![CI](https://github.com/chaxhu/AI-Doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/chaxhu/AI-Doctor/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Tests](https://img.shields.io/badge/tests-403%20offline-brightgreen.svg)](#testing)
-[![Coverage](https://img.shields.io/badge/coverage-89%25-brightgreen.svg)](#testing)
+[![Coverage](https://img.shields.io/badge/coverage-91%25-brightgreen.svg)](#testing)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Code style](https://img.shields.io/badge/lint-ruff-purple.svg)](https://docs.astral.sh/ruff/)
 
@@ -26,7 +26,7 @@ structured, explainable clinical assessment.
 | 📷 **Image** | Flattened to RGB, downscaled to ≤1280px, encoded as a JPEG data URL for the vision model. |
 | 📝 **Text** | Passed through with the patient's own wording preserved. |
 
-All three converge into **one** model turn — not three separate calls — so the
+All three converge into **one** model turn, not three separate calls, so the
 model can connect *"it's been itchy for three days"* (spoken) with *"my lower
 back"* (typed) and the photo you uploaded.
 
@@ -61,7 +61,7 @@ git clone https://github.com/chaxhu/AI-Doctor.git && cd AI-Doctor
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[app]"
 
-# 2. Configure — a free Groq key is the only requirement
+# 2. Configure: a free Groq key is the only requirement
 cp .env.example .env
 #   then set GROQ_API_KEY=gsk_...   (https://console.groq.com/keys)
 
@@ -82,6 +82,12 @@ ai-doctor transcribe assets/samples/patient_query_01.mp3
 ai-doctor serve                                  # REST API on :8000
 ```
 
+A typical text-only request (RAG off, `openai/gpt-oss-120b` on Groq's free tier)
+took a median of 2.1 s, ranging from 1.6 s to 4.1 s. Measured as wall-clock time
+around `DiagnosticEngine().diagnose(text=...)` for five different symptom
+descriptions, one after another, with 25 s between calls to stay under the
+rate limit. Most of that time is the model call.
+
 ### Or in Python
 
 ```python
@@ -100,15 +106,15 @@ print(report.to_markdown())
 
 ## Interfaces
 
-**Gradio web UI** (`ai-doctor ui`) — four tabs: Text, Voice, Image, and Combined.
+**Gradio web UI** (`ai-doctor ui`): four tabs: Text, Voice, Image, and Combined.
 Every assessment can be read aloud, and the raw structured output is one click
 away for inspection.
 
-**REST API** (`ai-doctor serve`) — `POST /diagnose` (multipart),
+**REST API** (`ai-doctor serve`): `POST /diagnose` (multipart),
 `POST /diagnose/json` (base64), `POST /speak`, `GET /health`. OpenAPI docs at
 `/docs`. Full reference in [`docs/api.md`](docs/api.md).
 
-**CLI** (`ai-doctor …`) — everything above, plus microphone capture and
+**CLI** (`ai-doctor …`): everything above, plus microphone capture and
 transcription, with proper exit codes for scripting.
 
 ---
@@ -145,11 +151,11 @@ Three engineering decisions carry most of the weight:
 
 1. **One turn, not three.** Vision models attend over a single turn's content
    parts. Splitting the words from the picture costs the model the link between
-   them — so `build_messages` packs both into one user message.
+   them, so `build_messages` packs both into one user message.
 2. **A JSON contract, not prose.** Free text cannot be rendered consistently,
    spoken selectively, or tested. The prompt specifies a schema; pydantic
    enforces it; every surface is a projection of that one object.
-3. **Forgiving parsing, strict types.** Models drift from any schema —
+3. **Forgiving parsing, strict types.** Models drift from any schema:
    `differential` comes back as strings *or* dicts keyed `condition`, `urgency`
    says "moderate", a list arrives as a bare string. The validators normalise all
    of it without inventing data. There is a fallback for models that reject JSON
@@ -198,18 +204,20 @@ RAG_ENABLED=true ai-doctor diagnose --text "sore throat and it hurts to swallow"
 
 **Results** (from [`eval/RESULTS.md`](eval/RESULTS.md); 22 in-corpus and 4
 out-of-corpus cases, `openai/gpt-oss-120b` at temperature 0 for both modes,
-Wilson 95% intervals):
+Wilson 95% intervals). **Scope:** the eval covers text-only requests, which use
+`TEXT_MODEL`. Requests with an image use `DIAGNOSIS_MODEL` and skip retrieval,
+so they were not evaluated.
 
 | Metric | RAG off | RAG on |
 |---|---|---|
-| Retrieval hit@1 | — | 9/22 = 41% (95% CI 23%-61%) |
-| Retrieval hit@3 | — | 17/22 = 77% (95% CI 57%-90%) |
-| Retrieval hit@5 | — | 18/22 = 82% (95% CI 61%-93%) |
+| Retrieval hit@1 | n/a | 9/22 = 41% (95% CI 23%-61%) |
+| Retrieval hit@3 | n/a | 17/22 = 77% (95% CI 57%-90%) |
+| Retrieval hit@5 | n/a | 18/22 = 82% (95% CI 61%-93%) |
 | Key-fact coverage | 30/44 = 68% (95% CI 53%-80%) | 31/44 = 70% (95% CI 56%-82%) |
 | Urgency exact agreement | 14/22 = 64% (95% CI 43%-80%) | 14/22 = 64% (95% CI 43%-80%) |
 | Under-triage (less urgent than expected) | 1/22 | 0/22 |
-| Citation validity, before the validator | — | 38/38 = 100% (95% CI 91%-100%); 0 id(s) dropped |
-| Answers citing the expected topic | — | 17/22 = 77% (95% CI 57%-90%) |
+| Citation validity, before the validator | n/a | 38/38 = 100% (95% CI 91%-100%); 0 id(s) dropped |
+| Answers citing the expected topic | n/a | 17/22 = 77% (95% CI 57%-90%) |
 
 Out of corpus (RAG on): 1 pass, 0 partial, 1 fail, 2 that neither said "not
 covered" nor cited anything; 1/4 still cited something.
@@ -243,9 +251,9 @@ reproducible from `training/`:
 
 | Objective | Base model | Dataset | Script |
 |---|---|---|---|
-| **1 — Text CoT** | DeepSeek-R1-Distill-Llama-8B | [`medical-o1-reasoning-SFT`](https://huggingface.co/datasets/FreedomIntelligence/medical-o1-reasoning-SFT) (25.4k) | `finetune_text_cot.py` |
-| **2a — Radiology** | Llama-3.2-11B-Vision-Instruct | [`Radiology_mini`](https://huggingface.co/datasets/unsloth/Radiology_mini) (ROCOv2) | `finetune_vision.py --domain radiology` |
-| **2b — Dermatology** | Llama-3.2-11B-Vision-Instruct | [`Med-MAT`](https://huggingface.co/datasets/FreedomIntelligence/Med-MAT) | `finetune_vision.py --domain dermatology` |
+| **1: Text CoT** | DeepSeek-R1-Distill-Llama-8B | [`medical-o1-reasoning-SFT`](https://huggingface.co/datasets/FreedomIntelligence/medical-o1-reasoning-SFT) (25.4k) | `finetune_text_cot.py` |
+| **2a: Radiology** | Llama-3.2-11B-Vision-Instruct | [`Radiology_mini`](https://huggingface.co/datasets/unsloth/Radiology_mini) (ROCOv2) | `finetune_vision.py --domain radiology` |
+| **2b: Dermatology** | Llama-3.2-11B-Vision-Instruct | [`Med-MAT`](https://huggingface.co/datasets/FreedomIntelligence/Med-MAT) | `finetune_vision.py --domain dermatology` |
 
 All three use 4-bit QLoRA (rank 16) through TRL's `SFTTrainer`, accelerated by
 unsloth where available. Needs a ≥16 GB NVIDIA GPU.
@@ -267,13 +275,13 @@ outside `ai_doctor.config` reads the environment directly.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `GROQ_API_KEY` | — | **Required.** From [console.groq.com](https://console.groq.com/keys). |
+| `GROQ_API_KEY` | n/a | **Required.** From [console.groq.com](https://console.groq.com/keys). |
 | `DIAGNOSIS_MODEL` | `qwen/qwen3.8-27b` | Used when an image is present. |
 | `TEXT_MODEL` | `openai/gpt-oss-120b` | Used for text-only requests. |
 | `STT_BACKEND` | `groq` | `groq` (hosted) or `local` (offline `openai-whisper`). |
 | `TTS_PROVIDER` | `gtts` | `gtts` (free) or `elevenlabs` (needs a key). |
 | `MAX_IMAGE_PIXELS` | `1280` | Longest edge after downscaling. |
-| `TEMPERATURE` | `0.2` | Low, deliberately — this is not a creative task. |
+| `TEMPERATURE` | `0.2` | Low, deliberately. This is not a creative task. |
 | `RAG_ENABLED` | `false` | Ground answers in MedlinePlus passages (needs the `rag` extra and a built index). |
 | `RAG_TOP_K` | `4` | Passages put into the prompt per request. |
 | `RAG_INDEX_DIR` | `data/rag` | Where `ai-doctor index build` writes the index. |
@@ -284,9 +292,13 @@ outside `ai_doctor.config` reads the environment directly.
 
 **403 offline tests**, plus 8 live integration tests that are deselected by
 default. The `ChatClient` protocol and the injectable `Transcriber` mean the
-whole pipeline runs against fakes — no credentials, no network, ~11 seconds.
-Line coverage is 89%; what is uncovered is almost entirely the lazy import
-paths for optional extras (PyAudio, ElevenLabs, local Whisper).
+whole pipeline runs against fakes: no credentials, no network, and about 13
+seconds (11.6 s, 13.4 s and 17.0 s over three runs of
+`pytest -m "not integration"` on a Windows laptop, as reported by pytest).
+Line coverage is 91% (`pytest -m "not integration" --cov=ai_doctor`). About
+half of the uncovered lines are optional-extra paths: microphone recording,
+ElevenLabs/gTTS, local Whisper, and the real embedding model, which the
+integration tests exercise.
 
 ```bash
 pip install -e ".[app,dev]"
@@ -342,7 +354,7 @@ Intelligence & Data Science, K.S. School of Engineering & Management, Bengaluru*
 (affiliated to VTU, Belagavi), under the guidance of **Dr. Pavana H**, Assistant
 Professor.
 
-**Group 5** — Mohammed Faisal (1KG21AD029), Pranit Chatterjee (1KG21AD037),
+**Group 5**: Mohammed Faisal (1KG21AD029), Pranit Chatterjee (1KG21AD037),
 Praveen A (1KG21AD041), Shriddhi Sinha (1KG21AD045).
 
 The original presentation is preserved at

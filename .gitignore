@@ -45,7 +45,9 @@ flagged/
 *.bin
 !**/config.json
 models/
+# The RAG index and downloaded corpus live in data/rag/; build them locally.
 data/
+*.faiss
 .cache/
 
 # --- Editors & OS ----------------------------------------------------------

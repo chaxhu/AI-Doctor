@@ -37,3 +37,7 @@ class TranscriptionError(AIDoctorError):
 
 class SpeechSynthesisError(AIDoctorError):
     """Text-to-speech failed."""
+
+
+class RetrievalError(AIDoctorError):
+    """The RAG index is missing, inconsistent or was built with a different model."""

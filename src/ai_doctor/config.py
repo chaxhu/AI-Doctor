@@ -50,11 +50,11 @@ class Settings(BaseSettings):
 
     # --- Models ------------------------------------------------------------
     diagnosis_model: str = Field(
-        default="meta-llama/llama-4-scout-17b-16e-instruct",
+        default="qwen/qwen3.8-27b",
         description="Multi-modal chat model used for diagnosis (text + vision).",
     )
     text_model: str = Field(
-        default="meta-llama/llama-4-scout-17b-16e-instruct",
+        default="openai/gpt-oss-120b",
         description="Model used when the request carries no image.",
     )
     stt_model: str = Field(
@@ -87,6 +87,27 @@ class Settings(BaseSettings):
         description="Longest image edge, in pixels, after downscaling before upload.",
     )
     jpeg_quality: int = Field(default=88, ge=1, le=100)
+
+    # --- Retrieval (RAG) ---------------------------------------------------
+    rag_enabled: bool = Field(
+        default=False,
+        description="Ground answers in retrieved MedlinePlus text. Off by default.",
+    )
+    rag_index_dir: Path = Field(
+        default=PROJECT_ROOT / "data" / "rag",
+        description="Directory holding index.faiss, chunks.jsonl and manifest.json.",
+    )
+    rag_embedding_model: str = Field(
+        default="BAAI/bge-small-en-v1.5",
+        description="sentence-transformers model used to embed chunks and queries.",
+    )
+    rag_top_k: int = Field(default=4, ge=1, le=20, description="Chunks retrieved per query.")
+    rag_chunk_tokens: int = Field(
+        default=350, ge=50, le=500, description="Maximum tokens per chunk at index time."
+    )
+    rag_chunk_overlap: int = Field(
+        default=50, ge=0, le=200, description="Tokens repeated between neighbouring chunks."
+    )
 
     # --- Service -----------------------------------------------------------
     api_host: str = Field(default="127.0.0.1")

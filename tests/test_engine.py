@@ -59,16 +59,18 @@ class TestMessageConstruction:
         assert url.startswith("data:image/jpeg;base64,")
         assert len(url) > 100
 
-    def test_no_image_means_no_image_part(self, engine, fake_client):
+    def test_no_image_means_plain_string_content(self, engine, fake_client):
+        # Text-only models reject list-of-parts content, so send a plain string.
         engine.diagnose(text="my back itches")
         content = fake_client.last_messages[1]["content"]
-        assert [part["type"] for part in content] == ["text"]
+        assert isinstance(content, str)
+        assert "my back itches" in content
 
     def test_prompt_carries_both_the_typed_text_and_the_transcript(
         self, engine, fake_client, sample_recording, fake_transcriber
     ):
         engine.diagnose(text="typed detail", audio=sample_recording)
-        prompt = fake_client.last_messages[1]["content"][0]["text"]
+        prompt = fake_client.last_messages[1]["content"]
         assert "typed detail" in prompt
         assert fake_transcriber.text in prompt
 

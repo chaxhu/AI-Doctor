@@ -25,12 +25,12 @@ cov:  ## Run tests with a coverage report.
 	pytest -m "not integration" --cov=ai_doctor --cov-report=term-missing
 
 lint:  ## Check formatting and lint rules.
-	ruff check src tests training scripts
-	ruff format --check src tests training scripts
+	ruff check src tests training scripts eval
+	ruff format --check src tests training scripts eval
 
 format:  ## Auto-format and auto-fix.
-	ruff format src tests training scripts
-	ruff check --fix src tests training scripts
+	ruff format src tests training scripts eval
+	ruff check --fix src tests training scripts eval
 
 typecheck:  ## Run static type checking.
 	mypy
